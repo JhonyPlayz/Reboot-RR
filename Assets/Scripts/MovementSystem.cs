@@ -11,17 +11,26 @@ public class MovementSystem : MonoBehaviour
 
     [Header("Camera Settings")]
     [SerializeField] private Transform cameraTransform;
-    [SerializeField] private float mouseSensitivity = 2f;
+    [SerializeField] private float mouseSensitivity = 0.15f;
     [SerializeField] private float maxLookAngle = 80f;
 
-    private Rigidbody rigidbody;
-    private Vector2 moveInput;
-    private Vector2 lookDir;
-    private float verticalRotation = 0f;
 
+    [Header("Animation")]
+
+    [SerializeField] private Animator animator;
+
+    private Rigidbody rb;
+    private Vector2 moveInput;
+    private Vector2 lookDelta;
+    private float yaw;
+    private float verticalRotation;
+    
+    private float rayDistance = 0.05f;
+    private bool grounded;
     void Start()
     {
-        rigidbody = GetComponent<Rigidbody>();
+        rb = GetComponent<Rigidbody>();
+        yaw = transform.eulerAngles.y;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -29,52 +38,76 @@ public class MovementSystem : MonoBehaviour
     void Update()
     {
         HandleCameraLook();
+        lookDelta = Vector2.zero;
     }
 
     void FixedUpdate()
     {
+        
         float currentRate = (moveInput.sqrMagnitude > 0.01f) ? acceleration : deceleration;
         Vector3 moveDirection = new Vector3(moveInput.x, 0f, moveInput.y);
         Vector3 targetVelocity = transform.TransformDirection(moveDirection) * playerSpeed;
-
-        Vector3 currentVelocity = rigidbody.linearVelocity;
-        Vector3 smoothedVelocity = Vector3.Lerp(
-            currentVelocity,
-            new Vector3(targetVelocity.x, currentVelocity.y, targetVelocity.z),
-            currentRate * Time.fixedDeltaTime
-        );
-
-        rigidbody.linearVelocity = smoothedVelocity;
+        RaycastHit hit;
+        if(Physics.Raycast(transform.position, transform.TransformDirection(Vector3.down), out hit, rayDistance))
+        {
+            grounded = true;
+            animator.SetBool("IsMidAir", false);
+            animator.SetBool("IsJumping", false);
+        }
+        else
+        {
+            grounded = false;
+            animator.SetBool("IsMidAir", true);
+        }
+        Vector3 currentVelocity = rb.linearVelocity;
+        Vector3 smoothedVelocity = Vector3.Lerp(currentVelocity,new Vector3(targetVelocity.x, currentVelocity.y, targetVelocity.z),currentRate * Time.fixedDeltaTime);
+        rb.linearVelocity = smoothedVelocity;
+        rb.MoveRotation(Quaternion.Euler(0f, yaw, 0f));
     }
 
     private void HandleCameraLook()
     {
         if (cameraTransform == null) return;
 
-
-        float mouseX = lookDir.x * mouseSensitivity;
-        float mouseY = lookDir.y * mouseSensitivity;
-        transform.Rotate(Vector3.up * mouseX);
-        verticalRotation -= mouseY;
+        yaw += lookDelta.x * mouseSensitivity;
+        verticalRotation -= lookDelta.y * mouseSensitivity;
         verticalRotation = Mathf.Clamp(verticalRotation, -maxLookAngle, maxLookAngle);
+
+        transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         cameraTransform.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
     }
 
     public void Move(InputAction.CallbackContext context)
     {
+        
         moveInput = context.ReadValue<Vector2>();
+        if (context.performed)
+        {
+            animator.SetBool("IsMoving", true);
+        }
+        else
+        {
+            animator.SetBool("IsMoving", false);
+        }
     }
 
     public void Jump(InputAction.CallbackContext context)
     {
-        if (context.performed)
+        if (context.performed && grounded == true)
         {
-            rigidbody.AddForce(Vector3.up * jumpHeight, ForceMode.Impulse);
+            rb.AddForce(Vector3.up * jumpHeight, ForceMode.Impulse);
+            animator.SetBool("IsJumping", true);
         }
     }
 
     public void Look(InputAction.CallbackContext context)
     {
-        lookDir = context.ReadValue<Vector2>();
+        if (context.canceled)
+        {
+            lookDelta = Vector2.zero;
+            return;
+        }
+
+        lookDelta += context.ReadValue<Vector2>();
     }
 }
