@@ -1,4 +1,5 @@
 using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
 
 public class EnemyAttackSystem : MonoBehaviour
 {
@@ -15,12 +16,16 @@ public class EnemyAttackSystem : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        Vector3 targetPos = player.transform.position - transform.position;
-        Vector3 yRotation = new Vector3(transform.position.x, targetPos.y, transform.position.z);
-        Debug.Log(yRotation);
-        gameObject.transform.rotation = Quaternion.LookRotation(yRotation);
+
+        Vector3 targetPosition = new Vector3(player.transform.position.x, transform.position.y, player.transform.position.z) - transform.position;
+        Quaternion targetRotation = Quaternion.LookRotation(targetPosition, Vector3.up);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 2.0f);
+
+        /*
         Mathf.Clamp(targetPos.x, 40f, -40f);
-        targetPos = new Vector3(targetPos.x, transform.position.y, transform.position.z);
-        spine.transform.rotation = Quaternion.LookRotation(targetPos);
+        Vector3 xRotation = new Vector3(targetPos.x, spine.transform.position.y, spine.transform.position.z);
+        spine.transform.rotation = Quaternion.LookRotation(xRotation);
+        */
+
     }
 }
