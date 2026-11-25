@@ -1583,6 +1583,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3847943224014847632, guid: bb6f61925db9b044798f5618ad03fd95, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2008286026}
+    - targetCorrespondingSourceObject: {fileID: 3847943224014847632, guid: bb6f61925db9b044798f5618ad03fd95, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2008286029}
     - targetCorrespondingSourceObject: {fileID: 1238426170387754392, guid: bb6f61925db9b044798f5618ad03fd95, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1947647528}
@@ -1820,6 +1823,19 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &2008286029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2008286020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e42e1818fb8c04dbb6b8baf2699315, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackSystem
+  bullet: {fileID: 0}
 --- !u!1 &2079724935 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4955743776509574190, guid: bb6f61925db9b044798f5618ad03fd95, type: 3}

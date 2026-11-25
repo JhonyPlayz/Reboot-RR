@@ -31,7 +31,6 @@ public class GameManager : MonoBehaviour
             slowDuration += Time.unscaledDeltaTime * rechargeSpeed;
         }
         slowDuration = Mathf.Clamp(slowDuration, 0f, maxTimeSlowDuration);
-        Debug.Log(slowDuration);
         if(slowDuration <= 0f)
         {
             isSlowed = false;
