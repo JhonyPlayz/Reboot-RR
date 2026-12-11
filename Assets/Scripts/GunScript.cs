@@ -1,16 +1,67 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class GunScript : MonoBehaviour
 {
+    [Header("Gun Settings")]
     [SerializeField] private GameObject bullet;
     [SerializeField] private Transform shootPoint;
+    [SerializeField] private GameObject outerCrosshair;
+    [SerializeField] private GameObject innerCrosshair;
+    [SerializeField] private float shootCooldown = 2.5f;
+    [SerializeField] private float lockTime = 1.5f;
+    [SerializeField] private float lockRange = 100f;
 
-    public void Shoot(InputAction.CallbackContext context)
+    private float cooldownTimer;
+    private float lockProgress;
+    private Vector3 innerStartScale;
+
+    private void Start()
     {
-        if (!context.performed) return;
-        if (bullet == null || shootPoint == null) return;
+        innerStartScale = innerCrosshair.transform.localScale;
+        cooldownTimer = shootCooldown;
+        ShowCrosshairs(false);
+    }
 
-        Instantiate(bullet, shootPoint.position, shootPoint.rotation);
+    private void Update()
+    {
+        if (cooldownTimer > 0f)
+        {
+            cooldownTimer -= Time.deltaTime;
+            if (cooldownTimer <= 0f) ShowCrosshairs(true);
+            return;
+        }
+
+        Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        bool onEnemy = Physics.Raycast(ray, out RaycastHit hit, lockRange) && hit.collider.CompareTag("Enemy");
+        
+        if(onEnemy == true)
+        {
+            lockProgress += Time.deltaTime / lockTime;
+        }
+        else
+        {
+            lockProgress -= Time.deltaTime / lockTime;
+        }
+        lockProgress = Mathf.Clamp(lockProgress, 0f, 1f);
+
+        innerCrosshair.transform.localScale = innerStartScale * Mathf.Lerp(1f, 2f, lockProgress);
+
+        if (lockProgress >= 1f) Fire(hit.point);
+    }
+
+    private void Fire(Vector3 target)
+    {
+        Instantiate(bullet, shootPoint.position, Quaternion.LookRotation(target - shootPoint.position));
+
+        cooldownTimer = shootCooldown;
+        lockProgress = 0f;
+        innerCrosshair.transform.localScale = innerStartScale;
+        ShowCrosshairs(false);
+    }
+
+    private void ShowCrosshairs(bool show)
+    {
+        outerCrosshair.SetActive(show);
+        innerCrosshair.SetActive(show);
     }
 }

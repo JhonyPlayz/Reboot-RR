@@ -58,7 +58,7 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
@@ -78,8 +78,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c02f35d1f448b8e4888b752d0e839028, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DamageScript
-  damage: 50
-  bulletSpeed: 1
+  damage: 20
+  bulletSpeed: 1.2
   lifeTime: 10
 --- !u!1 &2112788939502937561
 GameObject:
