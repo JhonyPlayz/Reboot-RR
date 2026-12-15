@@ -2,10 +2,13 @@ using UnityEngine;
 
 public class EnemyAttackSystem : MonoBehaviour
 {
+    [Header("Prefabs")]
     [SerializeField] private GameObject bullet;
     [SerializeField] private Transform spine;
     [SerializeField] private Transform firePoint;
     [SerializeField] private Animator animator;
+
+    [Header("Settings")]
     [SerializeField] private float turnSpeed = 2.0f;
     [SerializeField] private float spineTiltSpeed = 6.0f;
     [SerializeField] private float maxPitchAngle = 40f;
@@ -14,7 +17,7 @@ public class EnemyAttackSystem : MonoBehaviour
     [SerializeField] private float fireRate = 1.0f;
     [SerializeField] private string inRangeParam = "InShootRange";
     [SerializeField] private string shootTriggerParam = "Shoot";
-
+    private LayerMask WallMask;
     private GameObject player;
     private float nextFireTime;
     private float currentPitch;
@@ -27,26 +30,30 @@ public class EnemyAttackSystem : MonoBehaviour
 
     private void Update()
     {
+        if (player == null) return;
+
         RotateHorizontally();
         RotateSpineVertically();
     }
 
     private void FixedUpdate()
     {
+        if (player == null) return;
+
         nextFireTime -= Time.fixedDeltaTime;
-        bool inRange = IsPlayerInRange();
+        bool canShoot = IsPlayerInRange() && !WallInTheWay();
 
         if (animator != null)
         {
-            animator.SetBool(inRangeParam, inRange);
+            animator.SetBool(inRangeParam, canShoot);
 
-            if (!inRange)
+            if (!canShoot)
             {
                 animator.ResetTrigger(shootTriggerParam);
             }
         }
 
-        if (inRange && nextFireTime <= 0f)
+        if (canShoot && nextFireTime <= 0f)
         {
             if (animator != null)
             {
@@ -67,6 +74,14 @@ public class EnemyAttackSystem : MonoBehaviour
         return Vector3.Distance(transform.position, player.transform.position) <= shootRange;
     }
 
+    private bool WallInTheWay()
+    {
+        Vector3 start = firePoint != null ? firePoint.position : transform.position + Vector3.up * verticalOffset;
+        Vector3 end = player.transform.position + Vector3.up * verticalOffset;
+
+        return Physics.Linecast(start, end, WallMask);
+    }
+
     private void RotateHorizontally()
     {
         Vector3 flatDirection = new Vector3(
@@ -75,13 +90,14 @@ public class EnemyAttackSystem : MonoBehaviour
             player.transform.position.z - transform.position.z
         );
 
+        if (flatDirection.sqrMagnitude < 0.0001f) return;
+
         Quaternion targetYaw = Quaternion.LookRotation(flatDirection, Vector3.up);
         transform.rotation = Quaternion.Slerp(transform.rotation, targetYaw, Time.deltaTime * turnSpeed);
     }
 
     private void RotateSpineVertically()
     {
-
         Vector3 toPlayer = (player.transform.position + Vector3.up * verticalOffset) - spine.position;
         float horizontalDistance = new Vector2(toPlayer.x, toPlayer.z).magnitude;
         float pitch = Mathf.Atan2(toPlayer.y, horizontalDistance) * Mathf.Rad2Deg;
@@ -92,9 +108,10 @@ public class EnemyAttackSystem : MonoBehaviour
 
         spine.localRotation = Quaternion.Euler(currentPitch, 0f, 0f);
     }
+
     public void Fire()
     {
-        if (!IsPlayerInRange())
+        if (player == null || !IsPlayerInRange() || WallInTheWay())
         {
             return;
         }

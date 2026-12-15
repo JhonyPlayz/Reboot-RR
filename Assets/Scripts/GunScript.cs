@@ -46,7 +46,10 @@ public class GunScript : MonoBehaviour
 
         innerCrosshair.transform.localScale = innerStartScale * Mathf.Lerp(1f, 2f, lockProgress);
 
-        if (lockProgress >= 1f) Fire(hit.point);
+        if (lockProgress >= 1f)
+        {
+            Fire(hit.point);
+        }
     }
 
     private void Fire(Vector3 target)
