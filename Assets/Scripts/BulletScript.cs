@@ -6,6 +6,7 @@ public class BulletScript : MonoBehaviour
     [SerializeField] private int damage = 10;
     [SerializeField] private float bulletSpeed = 25f;
     [SerializeField] private float lifeTime = 10f;
+    [SerializeField] private AudioClip hitSound;
 
     void Start()
     {
@@ -24,11 +25,21 @@ public class BulletScript : MonoBehaviour
         {
             Debug.Log("hit");
             healthSystem.TakeDamage(damage);
+            if(hitSound != null)
+                AudioSource.PlayClipAtPoint(hitSound, transform.position);
         }
 
         Destroy(gameObject);
     }
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.GetComponent<EnemyHitbox>() == null) return;
 
+        if (hitSound != null)
+            AudioSource.PlayClipAtPoint(hitSound, transform.position);
+
+        Destroy(gameObject);
+    }
     public int GetDamage()
     {
         return damage;

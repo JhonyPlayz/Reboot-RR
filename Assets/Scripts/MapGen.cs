@@ -4,25 +4,25 @@ using UnityEngine;
 public class MapGen : MonoBehaviour
 {
     [Header("Prefabs")]
-    public GameObject floorPrefab;
-    public GameObject wallPrefab;
-    public GameObject platformPrefab;
-    public GameObject enemyPrefab;
-    public Transform player;
+    [SerializeField] private GameObject floorPrefab;
+    [SerializeField] private GameObject wallPrefab;
+    [SerializeField] private GameObject platformPrefab;
+    [SerializeField] private GameObject enemyPrefab;
+    [SerializeField] private Transform player;
 
     [Header("Map Settings")]
-    public float sectionSize = 6f;
-    public int sectionsAhead = 14;
-    public int sectionsBehind = 6;
-    public int minStraight = 2;
-    public int maxStraight = 5;
+    [SerializeField] private float sectionSize = 6f;
+    [SerializeField] private int sectionsAhead = 14;
+    [SerializeField] private int sectionsBehind = 6;
+    [SerializeField] private int minStraight = 2;
+    [SerializeField] private int maxStraight = 5;
 
     [Header("Enemies Spawn Settings")]
-    public int safesections = 3;
-    [Range(0f, 1f)] public float enemyChance = 0.6f;
-    public float platformSize = 1.5f;
-    public float minHeight = 0.5f;
-    public float maxHeight = 4f;
+    [SerializeField] private int safesections = 3;
+    [SerializeField] private float enemyChance = 0.6f;
+    [SerializeField] private float platformSize = 1.5f;
+    [SerializeField] private float minHeight = 0.5f;
+    [SerializeField] private float maxHeight = 4f;
     private Vector2Int[] Dirs = new Vector2Int[]
     {
         new Vector2Int(0, 1),

@@ -18,7 +18,6 @@ public class MovementSystem : MonoBehaviour
     [Header("Animation")]
 
     [SerializeField] private Animator animator;
-
     private Rigidbody rb;
     private Vector2 moveInput;
     private Vector2 lookDelta;
@@ -31,10 +30,13 @@ public class MovementSystem : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         yaw = transform.eulerAngles.y;
+        
+    }
+    private void Awake()
+    {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
-
     void Update()
     {
         HandleCameraLook();

@@ -12,12 +12,12 @@ public class EnemyAttackSystem : MonoBehaviour
     [SerializeField] private float turnSpeed = 2.0f;
     [SerializeField] private float spineTiltSpeed = 6.0f;
     [SerializeField] private float maxPitchAngle = 40f;
-    [SerializeField] private float verticalOffset = 1.5f;
+    [SerializeField] private float verticalOffset = 1f;
     [SerializeField] private float shootRange = 10f;
     [SerializeField] private float fireRate = 1.0f;
     [SerializeField] private string inRangeParam = "InShootRange";
     [SerializeField] private string shootTriggerParam = "Shoot";
-    private LayerMask WallMask;
+    [SerializeField] private LayerMask WallMask;
     private GameObject player;
     private float nextFireTime;
     private float currentPitch;
@@ -112,18 +112,14 @@ public class EnemyAttackSystem : MonoBehaviour
     public void Fire()
     {
         if (player == null || !IsPlayerInRange() || WallInTheWay())
-        {
             return;
-        }
-
-        if (animator != null)
-        {
-            animator.ResetTrigger(shootTriggerParam);
-        }
+        animator.ResetTrigger(shootTriggerParam);
 
         if (bullet != null && firePoint != null)
         {
-            Instantiate(bullet, firePoint.position, firePoint.rotation);
+            Vector3 target = player.transform.position + Vector3.up * verticalOffset;
+            Vector3 dir = (target - firePoint.position).normalized;
+            Instantiate(bullet, firePoint.position, Quaternion.LookRotation(dir, Vector3.up));
         }
     }
 }

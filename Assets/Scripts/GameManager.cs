@@ -23,6 +23,13 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TMP_Text totalScoreText;
     [SerializeField] private Image decayBar;
     [SerializeField] private float scoreDecayRate = 5;
+
+    [Header("Game Over Settings")]
+    [SerializeField] private GameObject gameOverUI;
+    [SerializeField] private TMP_Text gameOverScoreText;
+    [SerializeField] private TMP_Text rebootCountdownText;
+    private bool gameOver = false;
+    private float rebootCountdownTime = 10f;
     private float scoreDecayTimer = 1f;
     private float scoreMultiplier = 1f;
     public static GameManager instance;
@@ -34,6 +41,21 @@ public class GameManager : MonoBehaviour
     }
     private void Update()
     {
+        if (gameOver)
+        {
+            rebootCountdownTime -= Time.unscaledDeltaTime;
+            if (rebootCountdownText != null)
+            {
+                rebootCountdownText.text = rebootCountdownTime.ToString("0.00");
+            }
+            if(rebootCountdownTime <= 0f)
+            {
+                Time.timeScale = 1f;
+                Time.fixedDeltaTime = baseFixedDeltaTime * 1f;
+                UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+            }
+        }
+
         timeSlowUI.fillAmount = slowDuration / maxTimeSlowDuration;
         if(isSlowed == true)
         {
@@ -116,9 +138,18 @@ public class GameManager : MonoBehaviour
     
     public void GameOver()
     {
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+        gameOver = true;
         Time.timeScale = 0f;
         Time.fixedDeltaTime = 0f;
-        //ADd game over
+        totalScore += Mathf.RoundToInt(score * scoreMultiplier);
+        if (gameOverUI != null)
+        {
+            gameOverUI.SetActive(true);
+            gameOverScoreText.text = "Final Score: " + totalScore.ToString();
+        }
     }
+
 
 }
