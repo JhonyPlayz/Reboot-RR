@@ -43,6 +43,7 @@ public class GameManager : MonoBehaviour
     {
         if (gameOver)
         {
+            // Countdown to reboot the game after game over
             rebootCountdownTime -= Time.unscaledDeltaTime;
             if (rebootCountdownText != null)
             {
@@ -55,7 +56,7 @@ public class GameManager : MonoBehaviour
                 UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
             }
         }
-
+        // Update the time slow UI and manage the slow duration
         timeSlowUI.fillAmount = slowDuration / maxTimeSlowDuration;
         if(isSlowed == true)
         {
@@ -74,6 +75,7 @@ public class GameManager : MonoBehaviour
         }
         if(scoreMultiplier > 1f)
         {
+            // Update the score decay bar and manage the score decay timer
             decayBar.fillAmount = 1f - (scoreDecayTimer / scoreDecayRate);
             scoreDecayTimer += Time.unscaledDeltaTime;
             if (scoreDecayTimer >= scoreDecayRate)
@@ -90,6 +92,7 @@ public class GameManager : MonoBehaviour
 
     public void ActivateAbility(InputAction.CallbackContext context)
     {
+        // Activate the time slow ability if the input action is performed
         if (!context.started) return;
         TimeSlow();
         
@@ -97,6 +100,7 @@ public class GameManager : MonoBehaviour
 
     void TimeSlow()
     {
+        // Toggle the time slow effect based on the current state and conditions
         if (isSlowed || slowDuration > minDurationToActivate || activeSlowByGame == true)
         {
             isSlowed = !isSlowed;
@@ -138,6 +142,7 @@ public class GameManager : MonoBehaviour
     
     public void GameOver()
     {
+        // Handle the game over state, display the game over UI, and stop time
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
         gameOver = true;

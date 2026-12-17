@@ -61,7 +61,7 @@ public class MapGen : MonoBehaviour
         {
             maxStraight = minStraight;
         }
-
+        // Initialize the starting position and direction for the map generation
         sections.Add(pos);
         straightLeft = Random.Range(minStraight, maxStraight + 1);
 
@@ -92,6 +92,7 @@ public class MapGen : MonoBehaviour
 
     void UpdatePlayerIndex()
     {
+        // Find the closest section to the player's position and update the playerIndex
         float best = float.MaxValue;
         int closest = playerIndex;
 
@@ -115,6 +116,7 @@ public class MapGen : MonoBehaviour
 
     bool IsUsed(Vector2Int spot)
     {
+        // Check if the given section spot has already been used in the generated sections
         int start = oldest;
         if (forgetBefore > start)
         {
@@ -133,6 +135,7 @@ public class MapGen : MonoBehaviour
 
     void AddSection()
     {
+        // Add a new section to the map, determining its direction and position based on the current state
         if (straightLeft <= 0)
         {
             TryTurn(true);
@@ -156,6 +159,7 @@ public class MapGen : MonoBehaviour
 
     bool TryTurn(bool limitSameSide)
     {
+        // Attempt to turn the path in a random direction
         int firstSide = 3;
         if (Random.value < 0.5f)
         {
@@ -176,6 +180,7 @@ public class MapGen : MonoBehaviour
 
     bool TrySide(int side, bool limitSameSide)
     {
+        // Check if turning in the specified side direction is valid
         if (limitSameSide == true && side == lastSide && sameSideCount >= 2)
         {
             return false;
@@ -205,11 +210,12 @@ public class MapGen : MonoBehaviour
 
     void Buildsection(int i)
     {
+        
         while (sections.Count <= i + 1)
         {
             AddSection();
         }
-
+        // Calculate the world position of the section and create its GameObject representation
         Vector3 center = SectionToWorld(sections[i]);
 
         GameObject section = new GameObject("section " + i);
@@ -232,7 +238,7 @@ public class MapGen : MonoBehaviour
             {
                 open = true;
             }
-
+            // Instantiate walls for the section if there are no adjacent sections in that direction
             if (open == false)
             {
                 Vector3 wallPos = center + new Vector3(Dirs[d].x, 0f, Dirs[d].y) * (sectionSize * 0.5f);
@@ -246,7 +252,6 @@ public class MapGen : MonoBehaviour
                 Instantiate(wallPrefab, wallPos, Quaternion.Euler(0f, wallAngle, 0f), section.transform);
             }
         }
-
         if (i >= safesections)
         {
             if (Random.value < enemyChance)
@@ -263,7 +268,7 @@ public class MapGen : MonoBehaviour
         {
             range = 0f;
         }
-
+        // Randomly determine the height and position for the enemy platform and instantiate
         float height = Random.Range(minHeight, maxHeight);
         float offsetX = Random.Range(-range, range);
         float offsetZ = Random.Range(-range, range);
@@ -286,6 +291,7 @@ public class MapGen : MonoBehaviour
 
     Vector3 SectionToWorld(Vector2Int section)
     {
+        // Convert the section coordinates to world position
         return transform.position + new Vector3(section.x * sectionSize, 0f, section.y * sectionSize);
     }
 }

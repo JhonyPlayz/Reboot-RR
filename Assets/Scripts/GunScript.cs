@@ -24,6 +24,7 @@ public class GunScript : MonoBehaviour
 
     private void Update()
     {
+        // Update the cooldown timer and lock-on progress for shooting
         if (cooldownTimer > 0f)
         {
             cooldownTimer -= Time.deltaTime;
@@ -33,8 +34,8 @@ public class GunScript : MonoBehaviour
 
         Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         bool onEnemy = Physics.Raycast(ray, out RaycastHit hit, lockRange) && hit.collider.CompareTag("Enemy");
-        
-        if(onEnemy == true)
+        // Update the lock-on progress based on whether the raycast hit an enemy
+        if (onEnemy == true)
         {
             lockProgress += Time.deltaTime / lockTime;
         }
@@ -45,7 +46,7 @@ public class GunScript : MonoBehaviour
         lockProgress = Mathf.Clamp(lockProgress, 0f, 1f);
 
         innerCrosshair.transform.localScale = innerStartScale * Mathf.Lerp(1f, 2f, lockProgress);
-
+        // Fire the gun if the lock-on progress is complete
         if (lockProgress >= 1f)
         {
             Fire(hit.point);
@@ -54,6 +55,7 @@ public class GunScript : MonoBehaviour
 
     private void Fire(Vector3 target)
     {
+        // Instantiate the bullet at the shoot point and set its direction towards the target
         Instantiate(bullet, shootPoint.position, Quaternion.LookRotation(target - shootPoint.position));
 
         cooldownTimer = shootCooldown;

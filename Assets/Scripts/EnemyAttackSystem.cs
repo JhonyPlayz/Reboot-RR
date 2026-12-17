@@ -76,6 +76,7 @@ public class EnemyAttackSystem : MonoBehaviour
 
     private bool WallInTheWay()
     {
+        // Perform a linecast from the fire point to check for walls in the way
         Vector3 start = firePoint != null ? firePoint.position : transform.position + Vector3.up * verticalOffset;
         Vector3 end = player.transform.position + Vector3.up * verticalOffset;
 
@@ -98,6 +99,7 @@ public class EnemyAttackSystem : MonoBehaviour
 
     private void RotateSpineVertically()
     {
+        // Calculate the pitch angle needed to aim the spine towards the player
         Vector3 toPlayer = (player.transform.position + Vector3.up * verticalOffset) - spine.position;
         float horizontalDistance = new Vector2(toPlayer.x, toPlayer.z).magnitude;
         float pitch = Mathf.Atan2(toPlayer.y, horizontalDistance) * Mathf.Rad2Deg;
@@ -111,6 +113,7 @@ public class EnemyAttackSystem : MonoBehaviour
 
     public void Fire()
     {
+        // Fire a bullet towards the player if the player is in range and there are no walls in the way
         if (player == null || !IsPlayerInRange() || WallInTheWay())
             return;
         animator.ResetTrigger(shootTriggerParam);

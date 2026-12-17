@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class EnemyHitbox : MonoBehaviour
 {
-    public int damageMultiplier = 1;
+    [SerializeField] private int damageMultiplier = 1;
 
     private HealthSystem health;
 

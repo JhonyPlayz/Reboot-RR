@@ -45,7 +45,7 @@ public class MovementSystem : MonoBehaviour
 
     void FixedUpdate()
     {
-        
+        // Calculate the current rate of acceleration or deceleration based on player input
         float currentRate = (moveInput.sqrMagnitude > 0.01f) ? acceleration : deceleration;
         Vector3 moveDirection = new Vector3(moveInput.x, 0f, moveInput.y);
         Vector3 targetVelocity = transform.TransformDirection(moveDirection) * playerSpeed;
@@ -81,7 +81,7 @@ public class MovementSystem : MonoBehaviour
 
     public void Move(InputAction.CallbackContext context)
     {
-        
+        // Read the movement input and update the animator based on whether the player is moving
         moveInput = context.ReadValue<Vector2>();
         if (context.performed)
         {

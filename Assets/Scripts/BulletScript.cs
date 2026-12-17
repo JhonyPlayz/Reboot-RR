@@ -15,6 +15,7 @@ public class BulletScript : MonoBehaviour
 
     void FixedUpdate()
     {
+        // Move the bullet forward based on its speed 
         transform.Translate(Vector3.forward * (bulletSpeed * Time.fixedDeltaTime), Space.Self);
     }
 
@@ -37,7 +38,7 @@ public class BulletScript : MonoBehaviour
 
         if (hitSound != null)
             AudioSource.PlayClipAtPoint(hitSound, transform.position);
-
+        
         Destroy(gameObject);
     }
     public int GetDamage()
